@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>年収の壁チェッカー｜税にゃんと学ぶ税金とお金</title>
+<meta name="description" content="学生バイトの年収の壁は3つ。社会保険の扶養・親の税金の扶養・自分の所得税を、令和8年分の数字でかんたんチェック。税にゃんと一緒に学ぶ無料ツールです。">
+<style>
+  :root{
+    --teal:#0f766e; --teal-dark:#115e59; --teal-soft:#ccfbf1; --teal-bg:#f0fdfa;
+    --pink:#f9a8d4; --pink-soft:#fdf2f8; --pink-deep:#db2777;
+    --ink:#134e4a; --muted:#5f7a76; --card:#ffffff; --line:#99f6e4;
+    --green:#16a34a; --green-bg:#dcfce7;
+    --yellow:#d97706; --yellow-bg:#fef3c7;
+    --red:#dc2626; --red-bg:#fee2e2;
+    --radius:18px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  body{
+    margin:0; font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+    background:linear-gradient(180deg,var(--teal-bg) 0%,#ffffff 340px);
+    color:var(--ink); line-height:1.6;
+  }
+  .wrap{max-width:560px; margin:0 auto; padding:20px 16px 48px;}
+  header{text-align:center; padding:8px 0 4px;}
+  .cat{width:120px; height:auto; display:block; margin:0 auto;}
+  h1{font-size:1.7rem; margin:.2em 0 .1em; color:var(--teal-dark); letter-spacing:.02em;}
+  .subtitle{color:var(--muted); font-size:.92rem; margin:0;}
+  .badge{display:inline-block; background:var(--pink-soft); color:var(--pink-deep);
+    border:1px solid var(--pink); border-radius:999px; padding:2px 12px; font-size:.8rem; font-weight:700; margin-top:10px;}
+  section.card{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:18px 16px; margin-top:16px; box-shadow:0 4px 14px rgba(15,118,110,.08);
+  }
+  h2{font-size:1.05rem; margin:0 0 12px; color:var(--teal-dark);}
+  .age-group{display:grid; grid-template-columns:repeat(3,1fr); gap:8px;}
+  .age-group button{
+    appearance:none; border:2px solid var(--line); background:#fff; color:var(--ink);
+    border-radius:14px; padding:10px 4px; font-size:.95rem; font-weight:700; cursor:pointer; font-family:inherit;
+  }
+  .age-group button[aria-pressed="true"]{background:var(--teal); border-color:var(--teal); color:#fff;}
+  .income-row{display:flex; align-items:baseline; gap:8px; margin-top:18px;}
+  .income-row label{font-weight:700;}
+  .income-input{display:flex; align-items:baseline; gap:4px; margin-left:auto;}
+  .income-input input{
+    width:96px; font-size:1.5rem; font-weight:800; text-align:right; color:var(--teal-dark);
+    border:none; border-bottom:3px solid var(--pink); background:transparent; font-family:inherit; padding:0 2px;
+  }
+  .income-input input:focus{outline:none; border-bottom-color:var(--pink-deep);}
+  .income-input span{font-weight:700;}
+  input[type="range"]{width:100%; margin:14px 0 2px; accent-color:var(--teal); height:32px;}
+  .scale{display:flex; justify-content:space-between; color:var(--muted); font-size:.75rem;}
+  .student-row{display:flex; align-items:center; gap:10px; margin-top:14px; font-size:.95rem;}
+  .student-row input{width:22px; height:22px; accent-color:var(--teal);}
+  .wall{border:1px solid var(--line); border-radius:14px; padding:14px; margin-top:12px; background:#fff;}
+  .wall-head{display:flex; align-items:center; gap:10px;}
+  .light{flex:none; width:26px; height:26px; border-radius:50%; border:3px solid #e5e7eb; background:#e5e7eb;}
+  .light.green{background:var(--green); border-color:var(--green-bg);}
+  .light.yellow{background:#f59e0b; border-color:var(--yellow-bg);}
+  .light.red{background:var(--red); border-color:var(--red-bg);}
+  .light.gray{background:#d1d5db; border-color:#f3f4f6;}
+  .wall-title{font-weight:800; font-size:1rem;}
+  .wall-limit{color:var(--muted); font-size:.85rem;}
+  .status{margin-left:auto; flex:none; font-weight:800; font-size:.85rem; border-radius:999px; padding:3px 12px;}
+  .status.green{background:var(--green-bg); color:var(--green);}
+  .status.yellow{background:var(--yellow-bg); color:var(--yellow);}
+  .status.red{background:var(--red-bg); color:var(--red);}
+  .status.gray{background:#f3f4f6; color:#6b7280;}
+  .wall-msg{margin:10px 0 0; font-size:.93rem;}
+  .bar{height:10px; background:#ecfdf5; border-radius:999px; margin-top:12px; position:relative; overflow:hidden;}
+  .bar-fill{height:100%; border-radius:999px; transition:width .25s ease;}
+  .bar-fill.green{background:var(--green);} .bar-fill.yellow{background:#f59e0b;} .bar-fill.red{background:var(--red);}
+  .summary{background:var(--pink-soft); border:1px solid var(--pink); border-radius:14px; padding:14px; margin-top:16px; font-size:.95rem;}
+  .summary strong{color:var(--pink-deep);}
+  .actions{display:grid; gap:10px; margin-top:16px;}
+  .btn{
+    display:block; text-align:center; text-decoration:none; border:none; cursor:pointer; font-family:inherit;
+    border-radius:999px; padding:14px 16px; font-size:1rem; font-weight:800;
+  }
+  .btn-video{background:var(--teal); color:#fff;}
+  .btn-copy{background:#fff; color:var(--teal-dark); border:2px solid var(--teal);}
+  .copied{color:var(--green); font-size:.88rem; text-align:center; min-height:1.4em; margin:0;}
+  .note{color:var(--muted); font-size:.82rem; margin-top:16px;}
+  .note li{margin-bottom:4px;}
+  footer{text-align:center; color:var(--muted); font-size:.82rem; margin-top:28px;}
+  @media (max-width:380px){ h1{font-size:1.45rem;} .age-group button{font-size:.88rem;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img class="cat" src="../zeinyan-transparent.png" alt="税にゃん" onerror="this.style.display='none'">
+    <h1>年収の壁チェッカー</h1>
+    <p class="subtitle">学生バイトの「壁」は1つじゃなくて3つあるよ。<br>税にゃんと一緒にチェックしよう🐱</p>
+    <span class="badge">令和8年分の数字</span>
+  </header>
+
+  <section class="card" aria-label="入力">
+    <h2>① 年齢は？</h2>
+    <div class="age-group" role="group" aria-label="年齢区分">
+      <button type="button" data-age="u19" aria-pressed="false">19歳未満</button>
+      <button type="button" data-age="a19_22" aria-pressed="true">19〜22歳</button>
+      <button type="button" data-age="o23" aria-pressed="false">23歳以上</button>
+    </div>
+
+    <div class="income-row">
+      <label for="income-num">② 給与の年収</label>
+      <div class="income-input">
+        <input id="income-num" type="number" inputmode="numeric" min="0" max="300" step="1" value="120">
+        <span>万円</span>
+      </div>
+    </div>
+    <input id="income-range" type="range" min="0" max="250" step="1" value="120" aria-label="給与年収（万円）">
+    <div class="scale"><span>0</span><span>130</span><span>178</span><span>250万円</span></div>
+
+    <label class="student-row">
+      <input type="checkbox" id="is-student" checked>
+      学生です（勤労学生控除もチェックする）
+    </label>
+  </section>
+
+  <section class="card" aria-label="判定結果">
+    <h2>③ 3つの壁チェック</h2>
+    <div id="walls"></div>
+    <div class="summary" id="summary" aria-live="polite"></div>
+  </section>
+
+  <div class="actions">
+    <a class="btn btn-video" href="https://youtu.be/9iJNcZCFSig" target="_blank" rel="noopener">▶ 本編動画でくわしく見る（約4分）</a>
+    <button class="btn btn-copy" id="copy-btn" type="button">結果をコピーしてシェア</button>
+    <p class="copied" id="copied-msg" aria-live="polite"></p>
+  </div>
+
+  <section class="card" aria-label="注意事項">
+    <h2>読んでね</h2>
+    <ul class="note" style="margin:0; padding-left:1.2em;">
+      <li>これは一般的な情報の目安です。給与だけの収入を前提にしています。</li>
+      <li>社会保険の扶養は「年収見込み」で判定されることが多く、月収の波でも変わります。最終確認は加入先の健康保険の保険者へ。</li>
+      <li>税金の最終確認は税務署へ。住民税の壁はこのツールには入っていません。</li>
+      <li>基礎控除の上乗せ（最大104万円）は令和8年・令和9年だけの特例です。数字は毎年変わるので、使う年の分を確認してね。</li>
+    </ul>
+  </section>
+
+  <footer>税にゃんと学ぶ税金とお金｜専門家チャンネルではなく、一緒に学ぶチャンネルです</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var state = { age: "a19_22", income: 120, student: true };
+  var NEAR = 10; // 万円以内に近づいたら黄色
+
+  var ageBtns = document.querySelectorAll(".age-group button");
+  var range = document.getElementById("income-range");
+  var num = document.getElementById("income-num");
+  var studentBox = document.getElementById("is-student");
+  var wallsEl = document.getElementById("walls");
+  var summaryEl = document.getElementById("summary");
+
+  function clampIncome(v){
+    v = Math.round(Number(v));
+    if (isNaN(v) || v < 0) v = 0;
+    if (v > 300) v = 300;
+    return v;
+  }
+
+  // status: green=超えてない / yellow=近い・段階的 / red=超えた / gray=対象外
+  function judge(income, limit, inclusive){
+    var over = inclusive ? income > limit : income >= limit;
+    if (over) return "red";
+    if (limit - income <= NEAR) return "yellow";
+    return "green";
+  }
+  var STATUS_LABEL = { green:"超えてない", yellow:"近いよ", red:"超えた", gray:"対象外" };
+
+  function walls(){
+    var inc = state.income;
+    var young = state.age === "a19_22";
+    var list = [];
+
+    // 壁1: 社会保険の扶養（未満）
+    var socLimit = young ? 150 : 130;
+    var socStatus = judge(inc, socLimit, false);
+    list.push({
+      title: "壁1：社会保険の扶養",
+      limitText: "年収" + socLimit + "万円未満が認定の目安" + (young ? "（19〜22歳）" : ""),
+      status: socStatus,
+      limit: socLimit,
+      msg: socStatus === "red"
+        ? inc + "万円だと、親の健康保険の扶養から外れる目安を超えています。自分で国民健康保険などに入る必要が出てくるかも。"
+        : socStatus === "yellow"
+          ? "あと" + (socLimit - inc) + "万円で" + socLimit + "万円に届きます。シフトの入れすぎに注意のゾーン。"
+          : "扶養の範囲内です。あと" + (socLimit - inc) + "万円まで余裕があります。"
+    });
+
+    // 壁2: 親の税金の扶養（以下）
+    var taxStatus, taxMsg, taxLimitText, taxBarLimit, taxLabel = null;
+    if (young) {
+      taxLimitText = "136万円以下まで扶養／159万円以下は特定親族特別控除が満額63万円／197万円以下まで段階的に減少";
+      taxBarLimit = 197;
+      if (inc <= 136) {
+        taxStatus = (136 - inc <= NEAR) ? "yellow" : "green";
+        taxMsg = taxStatus === "yellow"
+          ? "136万円まであと" + (136 - inc) + "万円。超えても19〜22歳は特定親族特別控除があるので、すぐ親の税金が跳ね上がるわけじゃないよ。"
+          : "親の税金の扶養の範囲内です。";
+      } else if (inc <= 159) {
+        taxStatus = "yellow"; taxLabel = "満額のまま";
+        taxMsg = "136万円は超えたけど、特定親族特別控除で親の控除は満額63万円のまま。159万円まであと" + (159 - inc) + "万円。";
+      } else if (inc <= 197) {
+        taxStatus = "yellow"; taxLabel = "段階的に減少";
+        taxMsg = "特定親族特別控除が段階的に減っていくゾーン。197万円まであと" + (197 - inc) + "万円で、控除はゼロになります。";
+      } else {
+        taxStatus = "red";
+        taxMsg = "197万円を超えると、親の控除（特定親族特別控除）はなくなります。";
+      }
+    } else {
+      taxLimitText = "給与だけなら年収136万円以下までが扶養の範囲";
+      taxBarLimit = 136;
+      taxStatus = judge(inc, 136, true);
+      taxMsg = taxStatus === "red"
+        ? "136万円を超えると、親の税金の扶養から外れる目安です。"
+        : taxStatus === "yellow"
+          ? "136万円まであと" + (136 - inc) + "万円。近いゾーンです。"
+          : "親の税金の扶養の範囲内です。あと" + (136 - inc) + "万円まで余裕があります。";
+    }
+    list.push({
+      title: "壁2：親の税金の扶養",
+      limitText: taxLimitText,
+      status: taxStatus,
+      label: taxLabel,
+      limit: taxBarLimit,
+      msg: taxMsg
+    });
+
+    // 壁3: 自分の所得税（178万円まで課税所得なし）
+    var ownStatus = judge(inc, 178, true);
+    list.push({
+      title: "壁3：自分の所得税",
+      limitText: "給与所得控除74万円＋基礎控除最大104万円＝178万円まで課税所得なし（令和8年分）",
+      status: ownStatus,
+      limit: 178,
+      msg: ownStatus === "red"
+        ? "178万円を超えた分から、自分の所得税がかかり始めます（超えた全額に一気にかかるわけじゃないよ）。"
+        : ownStatus === "yellow"
+          ? "178万円まであと" + (178 - inc) + "万円。ここまでは自分の所得税はかからない計算です。"
+          : "自分の所得税はかからない計算です。あと" + (178 - inc) + "万円まで余裕があります。"
+    });
+
+    // 勤労学生控除
+    if (state.student) {
+      var stuStatus = judge(inc, 163, true);
+      list.push({
+        title: "おまけ：勤労学生控除",
+        limitText: "合計所得89万円以下（給与だけなら年収163万円以下）が対象の目安",
+        status: stuStatus,
+        limit: 163,
+        msg: stuStatus === "red"
+          ? "163万円を超えると、勤労学生控除の対象から外れる目安です。"
+          : stuStatus === "yellow"
+            ? "163万円まであと" + (163 - inc) + "万円。近いゾーンです。"
+            : "勤労学生控除の対象になる目安の範囲内です。"
+      });
+    }
+    return list;
+  }
+
+  function render(){
+    var list = walls();
+    wallsEl.innerHTML = list.map(function(w){
+      var pct = Math.min(100, Math.round(state.income / w.limit * 100));
+      return '<div class="wall">'
+        + '<div class="wall-head">'
+        +   '<span class="light ' + w.status + '" aria-hidden="true"></span>'
+        +   '<div><div class="wall-title">' + w.title + '</div>'
+        +   '<div class="wall-limit">' + w.limitText + '</div></div>'
+        +   '<span class="status ' + w.status + '">' + (w.label || STATUS_LABEL[w.status]) + '</span>'
+        + '</div>'
+        + '<p class="wall-msg">' + w.msg + '</p>'
+        + '<div class="bar"><div class="bar-fill ' + w.status + '" style="width:' + pct + '%"></div></div>'
+        + '</div>';
+    }).join("");
+
+    var reds = list.filter(function(w){ return w.status === "red"; }).length;
+    var yellows = list.filter(function(w){ return w.status === "yellow"; }).length;
+    var ageLabel = state.age === "u19" ? "19歳未満" : state.age === "a19_22" ? "19〜22歳" : "23歳以上";
+    var verdict;
+    if (reds === 0 && yellows === 0) verdict = "全部の壁の内側だよ。安心してシフト入れられるゾーン🐱";
+    else if (reds === 0) verdict = "超えてる壁はないけど、近い壁があるよ。シフト調整の目安にしてね。";
+    else verdict = "超えてる壁が" + reds + "つあるよ。超えたら即アウト、じゃなくて壁ごとに影響が違うから、本編動画で確認してみて。";
+    summaryEl.innerHTML = "<strong>" + ageLabel + "・年収" + state.income + "万円</strong>の判定：<br>" + verdict;
+  }
+
+  ageBtns.forEach(function(btn){
+    btn.addEventListener("click", function(){
+      state.age = btn.dataset.age;
+      ageBtns.forEach(function(b){ b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
+      render();
+    });
+  });
+  range.addEventListener("input", function(){
+    state.income = clampIncome(range.value);
+    num.value = state.income;
+    render();
+  });
+  num.addEventListener("input", function(){
+    state.income = clampIncome(num.value);
+    range.value = Math.min(250, state.income);
+    render();
+  });
+  num.addEventListener("change", function(){ num.value = state.income; });
+  studentBox.addEventListener("change", function(){
+    state.student = studentBox.checked;
+    render();
+  });
+
+  document.getElementById("copy-btn").addEventListener("click", function(){
+    var list = walls();
+    var ageLabel = state.age === "u19" ? "19歳未満" : state.age === "a19_22" ? "19〜22歳" : "23歳以上";
+    var lines = list.map(function(w){
+      var mark = w.status === "green" ? "🟢" : w.status === "yellow" ? "🟡" : "🔴";
+      return mark + " " + w.title + "：" + (w.label || STATUS_LABEL[w.status]);
+    });
+    var text = "年収の壁チェッカー（" + ageLabel + "・年収" + state.income + "万円）\n"
+      + lines.join("\n")
+      + "\n税にゃんと一緒にチェック🐱 本編動画→ https://youtu.be/9iJNcZCFSig\n"
+      + "#年収の壁 #学生バイト #税金 #税にゃん";
+    var msg = document.getElementById("copied-msg");
+    function done(){ msg.textContent = "コピーしたよ！SNSに貼ってね🐱"; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+    } else { fallback(); }
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); }
+      catch(e){ msg.textContent = "コピーできなかった…ごめんね"; }
+      document.body.removeChild(ta);
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
